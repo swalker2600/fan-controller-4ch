@@ -67,7 +67,7 @@ The tach wire goes to an input pin with a pull-up to 3.3 V. Never pull the tach 
 - 4 × 2.2 kΩ resistors
 - 4 × 10 kΩ resistors
 - Small perfboard (I used an ElectroCookie 52 × 82 mm board) and screw terminals
-- Mini560 buck converter, set to 5 V, to power the ESP32-S3 from the 12 V supply
+- Mini560 buck converter (5 V output version) to power the ESP32-S3 from the 12 V supply
 - XT60 male connector and a 12 V supply for the fans
 - 4 × 6 mm magnets and M3 screws for the hinges (see HDHingeBox)
 
