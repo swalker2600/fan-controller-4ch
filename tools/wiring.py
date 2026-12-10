@@ -116,7 +116,7 @@ def draw(board, out):
             return d.here
 
         stub("5v")
-        d.add(elm.Label().label("5V from 12V→5V buck converter", loc="left", halign="right"))
+        d.add(elm.Label().label("5V from Mini560 buck converter (12V→5V)", loc="left", halign="right"))
         stub("gnd", 0.8)
         d.add(elm.Ground())
         stub("3v3")
