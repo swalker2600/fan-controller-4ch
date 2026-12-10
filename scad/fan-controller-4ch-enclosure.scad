@@ -1,4 +1,4 @@
-include </home/mouse/ebox-ears-lid.scad>
+include <lib/hdbox-utils.scad>  // from https://github.com/swalker2600/HDHingeBox
 //$fs = 0.5;
 $fn=30;
 
@@ -103,7 +103,6 @@ buttonOffset = 3.0; // offset of button top (how high button sticks up)
 buttonEFoot = 0.2; // enlarge frame hole to help with elephant foot
 
 totalDepth = depth+(radius-iradius)*2+hingeDia/2;
-hy = hyp(baseHeight,totalDepth);
 slope = tan(angle/2) * totalDepth; 
 
 // these are the constant rotate/translate's applied to box
