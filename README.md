@@ -22,7 +22,7 @@ The case is a hinged box made with [HDHingeBox](https://github.com/swalker2600/H
 | ![Closed](images/render-closed.png) | ![Back](images/render-back.png) | ![Print layout](images/render-print.png) |
 | Closed | Back: XT60 power and fan cable slots | Laid out for printing |
 
-- [`scad/fan-controller-4ch-enclosure.scad`](scad/fan-controller-4ch-enclosure.scad) is the OpenSCAD source. It uses `scad/lib/hdbox-utils.scad` from HDHingeBox, which is included here.
+- [`scad/fan-controller-4ch-enclosure.scad`](scad/fan-controller-4ch-enclosure.scad) is the OpenSCAD source. It includes the [HDHingeBox](https://github.com/swalker2600/HDHingeBox) library, so install that first: clone it and link it into your OpenSCAD library folder as `HDHingeBox` (see the HDHingeBox README).
 - [`stl/fan-controller-4ch-enclosure.stl`](stl/fan-controller-4ch-enclosure.stl) is ready to print (lid and base laid out side by side).
 
 ## Wiring
