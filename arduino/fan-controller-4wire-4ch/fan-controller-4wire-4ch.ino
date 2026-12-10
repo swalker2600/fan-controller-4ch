@@ -114,10 +114,10 @@ bool comboHandled = false;
 // Tach interrupts
 // ---------------------------------------------------------------
 
-void ARDUINO_ISR_ATTR tach0ISR() { tachPulses[0]++; }
-void ARDUINO_ISR_ATTR tach1ISR() { tachPulses[1]++; }
-void ARDUINO_ISR_ATTR tach2ISR() { tachPulses[2]++; }
-void ARDUINO_ISR_ATTR tach3ISR() { tachPulses[3]++; }
+void ARDUINO_ISR_ATTR tach0ISR() { tachPulses[0] = tachPulses[0] + 1; }
+void ARDUINO_ISR_ATTR tach1ISR() { tachPulses[1] = tachPulses[1] + 1; }
+void ARDUINO_ISR_ATTR tach2ISR() { tachPulses[2] = tachPulses[2] + 1; }
+void ARDUINO_ISR_ATTR tach3ISR() { tachPulses[3] = tachPulses[3] + 1; }
 
 void (*const tachISRs[NUM_FANS])() = {tach0ISR, tach1ISR, tach2ISR, tach3ISR};
 
