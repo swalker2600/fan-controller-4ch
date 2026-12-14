@@ -2,6 +2,8 @@
 
 A 4-channel controller for standard 4-wire PC fans, built on an ESP32-S3 DevKit. Set each fan's speed with the two buttons on the case or from a web page on your phone. The OLED and the web page show each fan's duty cycle and measured RPM, and the settings survive a power loss.
 
+Part of the [Vortex Cooler](https://github.com/swalker2600/vortex-cooler) project.
+
 There is also a smaller [2-channel version](https://github.com/swalker2600/fan-controller-2ch) for the Wemos D1 mini (ESP8266).
 
 ![license](https://img.shields.io/badge/license-GPLv3-blue)
@@ -77,8 +79,9 @@ The sketch is in [`arduino/fan-controller-4wire-4ch`](arduino/fan-controller-4wi
 
 1. Install the ESP32 board package, version 3.x, in the Arduino IDE.
 2. Install **U8g2** from the Library Manager.
-3. Open `fan-controller-4wire-4ch.ino` and set `WIFI_SSID` and `WIFI_PASSWORD` at the top.
-4. Select **ESP32S3 Dev Module** and upload.
+3. Copy `secrets.h.example` to `secrets.h` and fill in your Wi-Fi network. `secrets.h` is not committed.
+4. Check the network settings at the top of the sketch. By default the controller uses the static IP `192.168.8.53` (gateway and DNS `192.168.8.1`, subnet `255.255.255.0`). Change `STATIC_IP` and the others to suit your network, or set `USE_STATIC_IP` to `0` to get an address from DHCP instead.
+5. Select **ESP32S3 Dev Module** and upload.
 
 ## Using it
 
@@ -90,7 +93,7 @@ The sketch is in [`arduino/fan-controller-4wire-4ch`](arduino/fan-controller-4wi
 
 The OLED shows one line per fan: `>1 1410/ 40%` means fan 1 is selected, spinning at 1410 RPM, at 40% duty.
 
-Once it joins your Wi-Fi, the serial monitor (115200 baud) prints its address. Open it in a browser for a slider per fan.
+Once it joins your Wi-Fi it is at http://192.168.8.53 (or the address you set; with DHCP, the serial monitor at 115200 baud prints the address it got). Open it in a browser for a slider per fan.
 
 | Endpoint | |
 |---|---|

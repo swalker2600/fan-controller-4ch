@@ -40,9 +40,16 @@
 // User settings
 // ---------------------------------------------------------------
 
-// Wi-Fi network
-const char* WIFI_SSID     = "YOURSSID";
-const char* WIFI_PASSWORD = "YOURPASSWORD";
+// Wi-Fi network: WIFI_SSID and WIFI_PASSWORD live in secrets.h, which git
+// ignores. Copy secrets.h.example to secrets.h and fill them in.
+#include "secrets.h"
+
+// Static IP. Set USE_STATIC_IP to 0 for DHCP.
+#define USE_STATIC_IP 1
+IPAddress STATIC_IP(192, 168, 8, 53);
+IPAddress STATIC_GATEWAY(192, 168, 8, 1);
+IPAddress STATIC_SUBNET(255, 255, 255, 0);
+IPAddress STATIC_DNS(192, 168, 8, 1);
 
 constexpr uint8_t NUM_FANS = 4;
 
@@ -310,6 +317,20 @@ void serviceButtons(uint32_t now) {
 }
 
 // ---------------------------------------------------------------
+// Wi-Fi
+// ---------------------------------------------------------------
+
+// Applies the static IP (if enabled) and starts connecting.
+void wifiBegin() {
+#if USE_STATIC_IP
+  if (!WiFi.config(STATIC_IP, STATIC_GATEWAY, STATIC_SUBNET, STATIC_DNS)) {
+    Serial.println("Static IP setup failed; using DHCP.");
+  }
+#endif
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+}
+
+// ---------------------------------------------------------------
 // Web server
 // ---------------------------------------------------------------
 
@@ -423,7 +444,7 @@ void serviceWiFiAndWebServer(uint32_t now) {
     lastWiFiAttemptMs = now;
     Serial.println("Retrying Wi-Fi connection...");
     WiFi.disconnect();
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    wifiBegin();
   }
 }
 
@@ -460,7 +481,7 @@ void setup() {
   Serial.println(WIFI_SSID);
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  wifiBegin();
 
   uint32_t now = millis();
   lastWiFiAttemptMs = now;
