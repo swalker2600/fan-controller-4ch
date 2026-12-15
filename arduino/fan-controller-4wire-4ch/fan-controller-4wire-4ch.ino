@@ -480,6 +480,10 @@ void setup() {
   Serial.print("Connecting to Wi-Fi: ");
   Serial.println(WIFI_SSID);
   WiFi.mode(WIFI_STA);
+  // Keep the radio awake. With the ESP32's default modem sleep the router
+  // holds packets for us until the next beacon (about 90-220 ms ping), and
+  // the main controller's polls of /status time out now and then.
+  WiFi.setSleep(false);
   WiFi.setAutoReconnect(true);
   wifiBegin();
 
