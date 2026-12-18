@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Arduino.h> // PROGMEM; needed because clang-format sorts this header ahead of Arduino.h
+
 // Web page served from flash. The fan cards are built from the
 // /status reply, so the same page works for any number of fans.
 const char INDEX_HTML[] PROGMEM = R"rawliteral(
