@@ -105,13 +105,16 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
       fans.push(fan);
     }
 
+    function fmtUp(s){const d=Math.floor(s/86400),hh=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+'d ':'')+hh+'h '+m+'m';}
+
     async function refreshStatus() {
       try {
         const response = await fetch('/status', { cache: 'no-store' });
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const data = await response.json();
 
-        networkLabel.textContent = 'Connected — ' + data.ip;
+        networkLabel.textContent = 'Connected — ' + data.ip +
+          (data.health ? (h => ' · ' + `up ${fmtUp(h.uptime_s)} · RAM free ${(h.heap_free/1024).toFixed(1)} KB (min ${(h.heap_min/1024).toFixed(1)}, largest block ${(h.heap_largest/1024).toFixed(1)})`+(h.cpu_temp_c!=null?` · board ${h.cpu_temp_c.toFixed(1)} \u00b0C`:'')+` · last reset: ${h.reset_reason}`)(data.health) : '');
 
         while (fans.length < data.fans.length) {
           addFanCard(fans.length, data.step);
