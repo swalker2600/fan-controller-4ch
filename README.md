@@ -83,6 +83,14 @@ The sketch is in [`arduino/fan-controller-4wire-4ch`](arduino/fan-controller-4wi
 4. Check the network settings at the top of the sketch. By default the controller uses the static IP `192.168.8.53` (gateway and DNS `192.168.8.1`, subnet `255.255.255.0`). Change `STATIC_IP` and the others to suit your network, or set `USE_STATIC_IP` to `0` to get an address from DHCP instead.
 5. Select **ESP32S3 Dev Module** and upload.
 
+### Updates over Wi-Fi
+
+1. Add `#define OTA_PASSWORD "your-update-password"` to `secrets.h`. Without that line, updates over Wi-Fi are off.
+2. Upload once over USB. Use a partition scheme with two app slots, like the default one. "Huge APP" and "No OTA" schemes don't work.
+3. From then on, pick the `fan-controller` network port in the Arduino IDE and upload as usual. It asks for the password.
+
+The fans keep their speed during an update and run at full speed for a moment while the board restarts. If an update fails, the old firmware keeps running.
+
 ## Using it
 
 | Buttons | Action |

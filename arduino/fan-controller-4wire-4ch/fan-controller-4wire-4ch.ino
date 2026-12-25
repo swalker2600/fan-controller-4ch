@@ -25,12 +25,16 @@
 
   Needs the ESP32 Arduino core 3.x (for ledcAttach) and the U8g2 library.
 
+  Updates over Wi-Fi: define OTA_PASSWORD in secrets.h, upload once over
+  USB, then pick the "fan-controller" network port in the Arduino IDE.
+
   See README.md for the parts list and wiring diagram.
 */
 
 #include "health.h"
 #include "webpage.h"
 #include <Arduino.h>
+#include <ArduinoOTA.h>
 #include <Preferences.h>
 #include <U8g2lib.h>
 #include <WebServer.h>
@@ -44,6 +48,10 @@
 // Wi-Fi network: WIFI_SSID and WIFI_PASSWORD live in secrets.h, which git
 // ignores. Copy secrets.h.example to secrets.h and fill them in.
 #include "secrets.h"
+
+// Name of the network port in the Arduino IDE, also http://fan-controller.local
+// when updates over Wi-Fi are on.
+const char *HOSTNAME = "fan-controller";
 
 // Static IP. Set USE_STATIC_IP to 0 for DHCP.
 #define USE_STATIC_IP 1
@@ -326,6 +334,64 @@ void wifiBegin() {
 }
 
 // ---------------------------------------------------------------
+// Updates over Wi-Fi
+// ---------------------------------------------------------------
+
+// Off unless secrets.h defines OTA_PASSWORD: without a password anyone on
+// the network could replace the firmware. The update runs inside
+// ArduinoOTA.handle(), so the buttons and web page don't answer until it's
+// done. The fans keep their speed, and run at full speed for a moment while
+// the board restarts. If the update fails, the old firmware keeps running.
+#if defined( OTA_PASSWORD )
+constexpr uint16_t OTA_PORT = 3232;
+bool otaStarted = false;
+
+void drawUpdate( const char *text ) {
+    oled.clearBuffer();
+    oled.setFont( u8g2_font_5x7_tf );
+    oled.drawStr( 0, 35, text );
+    oled.sendBuffer();
+}
+
+void otaBegin() {
+    static_assert( sizeof( OTA_PASSWORD ) > 1, "OTA_PASSWORD in secrets.h is empty" );
+    ArduinoOTA.setPort( OTA_PORT );
+    ArduinoOTA.setHostname( HOSTNAME );
+    ArduinoOTA.setPassword( OTA_PASSWORD );
+    ArduinoOTA.onStart( []() {
+        Serial.println( "Update started" );
+        drawUpdate( "Updating..." );
+    } );
+    ArduinoOTA.onProgress( []( unsigned int done, unsigned int total ) {
+        static uint8_t shown = 255;
+        uint8_t pct = 0;
+        if( total > 0 )
+            pct = (uint8_t)( done * 100ULL / total );
+        if( pct / 10 == shown / 10 )
+            return; // drawing takes time, so only every 10 %
+        shown = pct;
+        char line[24];
+        snprintf( line, sizeof( line ), "Updating... %u%%", pct );
+        drawUpdate( line );
+    } );
+    ArduinoOTA.onEnd( []() {
+        Serial.println( "Update done, restarting" );
+        drawUpdate( "Update done, restarting" );
+    } );
+    ArduinoOTA.onError( []( ota_error_t e ) {
+        if( e == OTA_AUTH_ERROR ) {
+            Serial.println( "Update failed (wrong password)" );
+        } else {
+            Serial.printf( "Update failed (error %u)\n", (unsigned)e );
+        }
+    } );
+    ArduinoOTA.begin(); // also starts mDNS
+    otaStarted = true;
+    Serial.println( "Updates over Wi-Fi are on" );
+}
+#endif
+
+// ---------------------------------------------------------------
 // Web server
 // ---------------------------------------------------------------
 
@@ -423,6 +489,12 @@ void serviceWiFiAndWebServer( uint32_t now ) {
             Serial.println( WiFi.localIP() );
         }
         server.handleClient();
+#if defined( OTA_PASSWORD )
+        if( !otaStarted ) {
+            otaBegin();
+        }
+        ArduinoOTA.handle();
+#endif
         return;
     }
 
